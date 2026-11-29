@@ -11,6 +11,7 @@
 
 - `tests/*.spec.ts` — tests
 - `pages/*.ts` — page objects (currently only `login.ts`, class `LoginPage`)
+- `api/*.ts` — API helpers (currently `addressApi.ts`: admin login, find and delete addresses for cleanup). API docs: `/swagger`
 - `playwright.config.ts` — projects chromium, firefox, webkit; no `baseURL`, so URLs are written in full
 
 ## Commands
@@ -38,5 +39,6 @@
 ## Good to know
 
 - Create tests add real records to a shared site: one run across all three browsers creates three records
-- The `user` account cannot delete records: the Delete confirmation page shows "Only Admin can delete items." and pressing Yes does nothing. So tests cannot clean up after themselves
+- The `user` account cannot delete records via UI ("Only Admin can delete items."). Tests clean up via API instead: every test that creates an address pushes its street to `createdStreets` before clicking Create, and `test.afterEach` deletes those streets as admin using `api/addressApi.ts`
+- Values used in create tests must be unique (e.g. based on `Date.now()`): cleanup deletes by street name, so a fixed value could delete other people's records
 - Work in feature branches (e.g. `ui-tests-add-user-page`), not in `main`
