@@ -188,10 +188,10 @@ test.describe('City. Boundary Value Analysis', () => {
 });
 
 test.describe('State. Boundary Value Analysis', () => {
-  const street = `${Date.now()}`;
-  createdStreets.push(street);
-
   test('Minimum allowed length of 2 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
     await page.getByTestId('addAddress-button').first().click();
     await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
     await page.getByRole('textbox', { name: 'City' }).fill('New York');
@@ -204,6 +204,9 @@ test.describe('State. Boundary Value Analysis', () => {
   });
 
   test('Shorter than the minimum of 2 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
     await page.getByTestId('addAddress-button').first().click();
     await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
     await page.getByRole('textbox', { name: 'City' }).fill('New York');
@@ -214,6 +217,9 @@ test.describe('State. Boundary Value Analysis', () => {
   });
 
   test('Maximum allowed length of 15 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
     await page.getByTestId('addAddress-button').first().click();
     await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
     await page.getByRole('textbox', { name: 'City' }).fill('New York');
@@ -226,6 +232,9 @@ test.describe('State. Boundary Value Analysis', () => {
   });
 
   test('Longer than the maximum of 15 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
     await page.getByTestId('addAddress-button').first().click();
     await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
     await page.getByRole('textbox', { name: 'City' }).fill('New York');
