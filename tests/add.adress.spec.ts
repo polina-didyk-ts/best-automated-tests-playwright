@@ -139,3 +139,222 @@ test.describe('Street Address. Boundary Value Analysis', () => {
     );
   });
 });
+
+test.describe('City. Boundary Value Analysis', () => {
+  test('Minimum allowed length of 3 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('Wro');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('Shorter than the minimum of 3 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'City' }).fill('W');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('City is too short')).toBeVisible();
+  });
+
+  test('Maximum allowed length of 15 characters', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('Wroclaw Cityyyy');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('Longer than the maximum of 15 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'City' }).fill('Wroclaw Cityyyyy');
+    await expect(page.getByRole('textbox', { name: 'City' })).toHaveValue('Wroclaw Cityyyy');
+  });
+});
+
+test.describe('State. Boundary Value Analysis', () => {
+  const street = `${Date.now()}`;
+  createdStreets.push(street);
+
+  test('Minimum allowed length of 2 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('Shorter than the minimum of 2 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('N');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('State is too short')).toBeVisible();
+  });
+
+  test('Maximum allowed length of 15 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('North Carolina1');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('10392');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('Longer than the maximum of 15 characters', async ({ page }) => {
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('North Carolina12');
+    await expect(page.getByRole('textbox', { name: 'State' })).toHaveValue('North Carolina1');
+  });
+});
+
+test.describe('Zip Code. Boundary Value Analysis', () => {
+  test('5-digit format: exactly 5 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('11211');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('5-digit format: 4 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('1121');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+
+  test('5-digit format: 6 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('112111');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+
+  test('9-digit format: exactly 9 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('112110000');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('9-digit format: 8 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('11211000');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+
+  test('9-digit format: 10 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('1121100001');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+
+  test('5-4 format: 5 digits, dash, 4 digits', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('11211-0000');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(
+      page.getByTestId('table-Addresses').getByText(street, { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('5-4 format: 3 digits after dash', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('11211-000');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+
+  test('5-4 format: 5 digits after dash', async ({ page }) => {
+    const street = `${Date.now()}`;
+    createdStreets.push(street);
+
+    await page.getByTestId('addAddress-button').first().click();
+    await page.getByRole('textbox', { name: 'Street Address' }).fill(street);
+    await page.getByRole('textbox', { name: 'City' }).fill('New York');
+    await page.getByRole('textbox', { name: 'State' }).fill('NY');
+    await page.getByRole('textbox', { name: 'Zip Code' }).fill('11211-00001');
+    await page.getByRole('button', { name: 'Create' }).click();
+    await expect(page.getByText('Zip Code is incorrect')).toBeVisible();
+  });
+});
