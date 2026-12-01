@@ -4,7 +4,7 @@ import { APIRequestContext, expect } from '@playwright/test';
 // Адрес сайта. Вынесен в константу, чтобы не повторять его в каждом запросе.
 const BASE_URL = 'https://traineeautomation.azurewebsites.net';
 
-const ADMIN = { username: 'admin', password: '123' };
+const ADMIN = { username: process.env.ADMIN_USERNAME, password: process.env.ADMIN_PASSWORD }; // логин и пароль админа, чтобы получать токен для удаления адресов
 
 // Описание адреса, который возвращает API.
 // TypeScript по нему подсказывает названия полей и подчёркивает опечатки.
