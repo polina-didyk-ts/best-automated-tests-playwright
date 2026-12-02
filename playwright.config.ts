@@ -4,9 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import dotenv from 'dotenv';
+import path from 'path';
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -36,17 +36,34 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      grep: /@desktop/,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      grep: /@desktop/,
       use: { ...devices['Desktop Firefox'] },
+    },
+
+    // API-тесты: без браузера, запускаются один раз. Только тесты с тегом @api
+    {
+      name: 'api',
+      testDir: './tests/api',
+      grep: /@api/,
     },
 
     {
       name: 'webkit',
+      grep: /@desktop/,
       use: { ...devices['Desktop Safari'] },
+    },
+
+    // Мобильное устройство: эмуляция iPhone 14 в WebKit. Запускает только тесты с тегом @mobile
+    {
+      name: 'iPhone 14',
+      grep: /@mobile/,
+      use: { ...devices['iPhone 14'] },
     },
 
     /* Test against mobile viewports. */

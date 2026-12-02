@@ -10,8 +10,10 @@
 ## Structure
 
 - `tests/*.spec.ts` — tests
-- `pages/*.ts` — page objects (currently only `login.ts`, class `LoginPage`)
-- `api/*.ts` — API helpers (currently `addressApi.ts`: admin login, find and delete addresses for cleanup). API docs: `/swagger`
+- `pages/*.ts` — page functions: how to act on a page (`login.ts`, `homePage.ts`, `addAddressPage.ts`). Exported functions, no classes; `page` is the first parameter
+- `steps/*.ts` — user actions built from page functions (`loginStep()`, `openAddAddressFormStep()`, `fillAddressFormStep()`); names end with `Step`
+- `testData/*.ts` — test data objects (`validAddress`, `validAddressForm`)
+- `apiHelpers/*.ts` — API helpers (currently `addressApi.ts`: admin login, find and delete addresses for cleanup). API docs: `/swagger`
 - `playwright.config.ts` — projects chromium, firefox, webkit; no `baseURL`, so URLs are written in full
 
 ## Commands
@@ -24,7 +26,7 @@
 
 ## Writing tests
 
-- Log in via `LoginPage` in `test.beforeEach`; don't copy login steps into each test
+- Log in via `loginStep(page, 'user', '123')` in `test.beforeEach`; don't copy login steps into each test
 - Locator priority: `getByTestId` → `getByRole` → `getByLabel` → `getByText`
 - CSS / XPath only when none of the above can target the element (e.g. no test id and no accessible name, or the element is found by its position in a structure such as a specific table cell). Add a short comment explaining why
 - Take field and button names from the actual page, not from memory: check them in the snapshot or via `npx playwright codegen`. A single typo (e.g. `Street Adress` instead of `Street Address`) makes a test hang for 30 seconds and fail on timeout
@@ -39,6 +41,6 @@
 ## Good to know
 
 - Create tests add real records to a shared site: one run across all three browsers creates three records
-- The `user` account cannot delete records via UI ("Only Admin can delete items."). Tests clean up via API instead: every test that creates an address pushes its street to `createdStreets` before clicking Create, and `test.afterEach` deletes those streets as admin using `api/addressApi.ts`
+- The `user` account cannot delete records via UI ("Only Admin can delete items."). Tests clean up via API instead: every test that creates an address pushes its street to `createdStreets` before clicking Create, and `test.afterEach` deletes those streets as admin using `apiHelpers/addressApi.ts`
 - Values used in create tests must be unique (e.g. based on `Date.now()`): cleanup deletes by street name, so a fixed value could delete other people's records
 - Work in feature branches (e.g. `ui-tests-add-user-page`), not in `main`
