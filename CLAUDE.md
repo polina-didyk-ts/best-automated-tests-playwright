@@ -2,7 +2,7 @@
 
 ## Application under test
 
-- Site: https://traineeautomation.azurewebsites.net
+- Site: https://trainee-webapp-typescript.vercel.app (Swagger: `/swagger`)
 - Login: `/Login?returnUrl=%2F`, credentials `user` / `123`
 - After login the home page shows the text "Users and Addresses"
 - Pages: Home `/`, Add User `/Forms/User/AddUser`, Add Address `/Forms/Address/AddAddress`
@@ -14,7 +14,7 @@
 - `steps/*.ts` — user actions built from page functions (`loginStep()`, `openAddAddressFormStep()`, `fillAddressFormStep()`); names end with `Step`
 - `testData/*.ts` — test data objects (`validAddress`, `validAddressForm`)
 - `apiHelpers/*.ts` — API helpers (currently `addressApi.ts`: admin login, find and delete addresses for cleanup). API docs: `/swagger`
-- `playwright.config.ts` — projects chromium, firefox, webkit; no `baseURL`, so URLs are written in full
+- `playwright.config.ts` — projects chromium, firefox, webkit (tag `@desktop`), iPhone 14 (tag `@mobile`), api (tag `@api`, folder `tests/api`). `baseURL` is set here, so use relative paths (`page.goto('/Login')`, `request.get('/api/Address')`); if the site moves, change only `baseURL`
 
 ## Commands
 

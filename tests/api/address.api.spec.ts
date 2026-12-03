@@ -8,8 +8,6 @@ import {
 import { validAddress } from '../../testData/addressData';
 import { httpStatusCode } from '../../utils/httpstatuscode.utils';
 
-const BASE_URL = 'https://traineeautomation.azurewebsites.net';
-
 let userToken: string;
 let createdIds: string[] = [];
 
@@ -51,7 +49,7 @@ test.describe('Address API', { tag: ['@api', '@regression'] }, () => {
       const created = await (await createAddress(request, userToken, data)).json();
       createdIds.push(created.id);
 
-      const response = await request.get(`${BASE_URL}/api/Address`, {
+      const response = await request.get('/api/Address', {
         headers: { Authorization: `Bearer ${userToken}` },
       });
 
@@ -69,7 +67,7 @@ test.describe('Address API', { tag: ['@api', '@regression'] }, () => {
     const created = await (await createAddress(request, userToken, data)).json();
     createdIds.push(created.id);
 
-    const response = await request.get(`${BASE_URL}/api/Address/${created.id}`, {
+    const response = await request.get(`/api/Address/${created.id}`, {
       headers: { Authorization: `Bearer ${userToken}` },
     });
 
@@ -84,12 +82,12 @@ test.describe('Address API', { tag: ['@api', '@regression'] }, () => {
     createdIds.push(created.id);
     const adminToken = await getAdminToken(request);
 
-    const response = await request.delete(`${BASE_URL}/api/Address/${created.id}`, {
+    const response = await request.delete(`/api/Address/${created.id}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
 
     expect(response.status()).toBe(200);
-    const getResponse = await request.get(`${BASE_URL}/api/Address/${created.id}`, {
+    const getResponse = await request.get(`/api/Address/${created.id}`, {
       headers: { Authorization: `Bearer ${userToken}` },
     });
     expect(getResponse.status()).toBe(404);
@@ -101,7 +99,7 @@ test.describe('Address API', { tag: ['@api', '@regression'] }, () => {
     const created = await (await createAddress(request, userToken, validAddress)).json();
     createdIds.push(created.id);
 
-    const response = await request.delete(`${BASE_URL}/api/Address/${created.id}`, {
+    const response = await request.delete(`/api/Address/${created.id}`, {
       headers: { Authorization: `Bearer ${userToken}` },
     });
 
@@ -111,7 +109,7 @@ test.describe('Address API', { tag: ['@api', '@regression'] }, () => {
   //Пытаемся создать адрес без токена, то есть как незалогиненный пользователь.
   // Проверяем, что ответ 401.
   test('POST /api/Address without token returns 401', async ({ request }) => {
-    const response = await request.post(`${BASE_URL}/api/Address`, { data: validAddress });
+    const response = await request.post('/api/Address', { data: validAddress });
 
     expect(response.status()).toBe(401);
   });

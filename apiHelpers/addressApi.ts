@@ -1,9 +1,6 @@
 // APIRequestContext — объект Playwright для отправки HTTP-запросов без браузера (фикстура `request` в тестах).
 import { APIRequestContext, expect } from '@playwright/test';
 
-// Адрес сайта. Вынесен в константу, чтобы не повторять его в каждом запросе.
-const BASE_URL = 'https://traineeautomation.azurewebsites.net';
-
 const ADMIN = { username: process.env.ADMIN_NAME, password: process.env.ADMIN_PASSWORD }; // логин и пароль админа, чтобы получать токен для удаления адресов
 
 // Описание адреса, который возвращает API.
@@ -20,7 +17,7 @@ type Address = {
 // Логинится через API под admin и возвращает токен («пропуск»).
 // Токен потом прикладывается к каждому запросу, вместо того чтобы каждый раз отправлять логин и пароль.
 export async function getAdminToken(request: APIRequestContext): Promise<string> {
-  const response = await request.post(`${BASE_URL}/api/Auth/login`, { data: ADMIN });
+  const response = await request.post('/api/Auth/login', { data: ADMIN });
   expect(response.ok(), 'Admin login via API failed').toBeTruthy();
   const body = await response.json();
   return body.accessToken;
@@ -33,7 +30,7 @@ export async function findAddressIds(
   street: string,
 ): Promise<string[]> {
   // Запрашиваем список всех адресов. Заголовок Authorization с токеном — без него API ответит 401.
-  const response = await request.get(`${BASE_URL}/api/Address`, {
+  const response = await request.get('/api/Address', {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(response.ok(), 'Getting addresses via API failed').toBeTruthy();
@@ -52,7 +49,7 @@ export async function deleteAddress(
   id: string,
 ): Promise<void> {
   // DELETE-запрос с админским токеном.
-  const response = await request.delete(`${BASE_URL}/api/Address/${id}`, {
+  const response = await request.delete(`/api/Address/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   // Проверяем, что удаление прошло. 404 — запись уже удалена (например, тест удалил её сам), это не ошибка.
@@ -92,7 +89,7 @@ export interface AddressData {
 
 // Логин через API под обычным пользователем user/123. Возвращает токен.
 export async function getUserToken(request: APIRequestContext): Promise<string> {
-  const response = await request.post(`${BASE_URL}/api/Auth/login`, {
+  const response = await request.post('/api/Auth/login', {
     data: { username: 'user', password: '123' },
   });
   expect(response.ok(), 'User login via API failed').toBeTruthy();
@@ -102,7 +99,7 @@ export async function getUserToken(request: APIRequestContext): Promise<string> 
 
 // Создаёт адрес через API и возвращает ответ целиком: статус проверяет сам тест.
 export async function createAddress(request: APIRequestContext, token: string, data: AddressData) {
-  return request.post(`${BASE_URL}/api/Address`, {
+  return request.post('/api/Address', {
     headers: { Authorization: `Bearer ${token}` },
     data,
   });

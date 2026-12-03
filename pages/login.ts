@@ -4,7 +4,7 @@ import { Page } from '@playwright/test';
 // page передаём параметром в каждую функцию.
 
 export const openLoginPage = async (page: Page) => {
-  await page.goto('https://traineeautomation.azurewebsites.net/Login?returnUrl=%2F');
+  await page.goto('/Login?returnUrl=%2F');
 };
 
 export const submitLoginForm = async (page: Page, username: string, password: string) => {
