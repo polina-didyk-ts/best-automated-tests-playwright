@@ -1,26 +1,14 @@
-import { Page, Locator } from '@playwright/test';
+import { Page } from '@playwright/test';
 
-export class LoginPage {
-  readonly page: Page;
+// Страница логина: стрелочные функции в константах, без класса и без конструктора (рекомендация ментора).
+// page передаём параметром в каждую функцию.
 
-  readonly usernameInput: Locator;
-  readonly passwordInput: Locator;
-  readonly loginButton: Locator;
+export const openLoginPage = async (page: Page) => {
+  await page.goto('/Login?returnUrl=%2F');
+};
 
-  constructor(page: Page) {
-    this.page = page;
-    this.usernameInput = page.getByLabel('Username');
-    this.passwordInput = page.getByLabel('Password');
-    this.loginButton = page.getByRole('button', { name: 'Sign in' });
-  }
-
-  async navigate() {
-    await this.page.goto('https://traineeautomation.azurewebsites.net/Login?returnUrl=%2F');
-  }
-
-  async login(username: string, password: string) {
-    await this.usernameInput.fill(username);
-    await this.passwordInput.fill(password);
-    await this.loginButton.click();
-  }
-}
+export const submitLoginForm = async (page: Page, username: string, password: string) => {
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+};
