@@ -1,31 +1,31 @@
 import { Page } from '@playwright/test';
+import { AddressFormData } from '../dto/addressForm.dto';
+import { homeLocators } from '../locators/homeLocators';
+import { addAddressLocators } from '../locators/addAddressLocators';
+import { getPage } from '../utils/pageContext';
 
-// Интерфейс: какие поля формы можно передать. «?» — поле необязательное.
-export interface AddressFormData {
-  street?: string;
-  city?: string;
-  state?: string;
-  zipCode?: string;
-}
+// Во всех шагах page необязательный: по умолчанию берётся общая страница из getPage()
 
 // Шаг: открыть форму Add Address с главной страницы
-export async function openAddAddressFormStep(page: Page) {
+export async function openAddAddressFormStep(page: Page = getPage()) {
   // .filter({ visible: true }): на мобильном пункт меню спрятан под бургером, берём видимую кнопку
-  await page.getByTestId('addAddress-button').filter({ visible: true }).first().click();
+  await page
+    .getByTestId(homeLocators.addAddressButtonTestId)
+    .filter({ visible: true })
+    .first()
+    .click();
 }
 
 // Шаг: заполнить форму Add Address.
 // ?? '' — если поле не передали (undefined), заполняем пустой строкой.
-export async function fillAddressFormStep(page: Page, data: AddressFormData) {
-  // XPath: у полей формы нет data-testid, ищем по id
-  await page.locator("//input[@id='Address_StreetAddress']").fill(data.street ?? '');
-  await page.locator("//input[@id='Address_City']").fill(data.city ?? '');
-  await page.locator("//input[@id='Address_State']").fill(data.state ?? '');
-  await page.locator("//input[@id='Address_ZipCode']").fill(data.zipCode ?? '');
+export async function fillAddressFormStep(data: AddressFormData, page: Page = getPage()) {
+  await page.locator(addAddressLocators.streetInput).fill(data.street ?? '');
+  await page.locator(addAddressLocators.cityInput).fill(data.city ?? '');
+  await page.locator(addAddressLocators.stateInput).fill(data.state ?? '');
+  await page.locator(addAddressLocators.zipCodeInput).fill(data.zipCode ?? '');
 }
 
-// Шаг: отправить форму Add Address (кнопка Create).
-// XPath: у кнопки нет data-testid
-export async function submitAddressFormStep(page: Page) {
-  await page.locator("//button[@type='submit' and normalize-space()='Create']").click();
+// Шаг: отправить форму Add Address (кнопка Create)
+export async function submitAddressFormStep(page: Page = getPage()) {
+  await page.locator(addAddressLocators.createButton).click();
 }

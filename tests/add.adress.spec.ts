@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginStep } from '../steps/loginSteps';
+import { setPage } from '../utils/pageContext';
 import { USER } from '../testData/userData';
 import { deleteAddressesByStreet } from '../apiHelpers/addressApi';
 import {
@@ -7,12 +8,16 @@ import {
   fillAddressFormStep,
   submitAddressFormStep,
 } from '../steps/addressSteps';
-import { validAddressForm } from '../testData/addressData';
+import { validAddressForm, STREET } from '../testData/addressData';
+import { addressMessages } from '../testData/validationMessages';
+import { homeLocators } from '../locators/homeLocators';
+import { addAddressLocators } from '../locators/addAddressLocators';
 
 let createdStreets: string[] = [];
 
 test.beforeEach(async ({ page }) => {
-  await loginStep(page, USER.username, USER.password);
+  setPage(page); // один раз отдаём page шагам
+  await loginStep(USER.username, USER.password);
 });
 
 test.afterEach(async ({ request }) => {
@@ -25,8 +30,8 @@ test.describe('Add Address form: critical functionality', () => {
     'Add Address page opens successfully',
     { tag: ['@ui', '@desktop', '@mobile', '@regression', '@smoke'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await expect(page.locator("//h3[normalize-space()='Add Address']")).toBeVisible();
+      await openAddAddressFormStep();
+      await expect(page.locator(addAddressLocators.pageHeading)).toBeVisible();
     },
   );
 
@@ -37,11 +42,11 @@ test.describe('Add Address form: critical functionality', () => {
       const street = `Test St ${Date.now()}`;
       createdStreets.push(street);
 
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, { ...validAddressForm, street });
-      await submitAddressFormStep(page);
+      await openAddAddressFormStep();
+      await fillAddressFormStep({ ...validAddressForm, street });
+      await submitAddressFormStep();
       await expect(
-        page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+        page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
       ).toBeVisible();
     },
   );
@@ -50,11 +55,11 @@ test.describe('Add Address form: critical functionality', () => {
     'Street Address field is required',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, validAddressForm);
-      await submitAddressFormStep(page);
-      await expect(page.locator("//span[@data-valmsg-for='Address.StreetAddress']")).toHaveText(
-        'Street Address is required',
+      await openAddAddressFormStep();
+      await fillAddressFormStep(validAddressForm);
+      await submitAddressFormStep();
+      await expect(page.locator(addAddressLocators.streetError)).toHaveText(
+        addressMessages.streetRequired,
       );
     },
   );
@@ -63,11 +68,11 @@ test.describe('Add Address form: critical functionality', () => {
     'City field is required',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, { ...validAddressForm, street: '123 Main Street', city: '' });
-      await submitAddressFormStep(page);
-      await expect(page.locator("//span[@data-valmsg-for='Address.City']")).toHaveText(
-        'City is required',
+      await openAddAddressFormStep();
+      await fillAddressFormStep({ ...validAddressForm, street: STREET, city: '' });
+      await submitAddressFormStep();
+      await expect(page.locator(addAddressLocators.cityError)).toHaveText(
+        addressMessages.cityRequired,
       );
     },
   );
@@ -76,15 +81,15 @@ test.describe('Add Address form: critical functionality', () => {
     'State field is required',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, {
+      await openAddAddressFormStep();
+      await fillAddressFormStep({
         ...validAddressForm,
-        street: '123 Main Street',
+        street: STREET,
         state: '',
       });
-      await submitAddressFormStep(page);
-      await expect(page.locator("//span[@data-valmsg-for='Address.State']")).toHaveText(
-        'State is required',
+      await submitAddressFormStep();
+      await expect(page.locator(addAddressLocators.stateError)).toHaveText(
+        addressMessages.stateRequired,
       );
     },
   );
@@ -93,15 +98,15 @@ test.describe('Add Address form: critical functionality', () => {
     'Zip Code field is required',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, {
+      await openAddAddressFormStep();
+      await fillAddressFormStep({
         ...validAddressForm,
-        street: '123 Main Street',
+        street: STREET,
         zipCode: '',
       });
-      await submitAddressFormStep(page);
-      await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-        'Zip Code is required',
+      await submitAddressFormStep();
+      await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+        addressMessages.zipCodeRequired,
       );
     },
   );
@@ -110,15 +115,15 @@ test.describe('Add Address form: critical functionality', () => {
     'Address cannot be created with invalid data',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, {
+      await openAddAddressFormStep();
+      await fillAddressFormStep({
         ...validAddressForm,
-        street: '123 Main Street',
+        street: STREET,
         zipCode: 'qwerty',
       });
-      await submitAddressFormStep(page);
-      await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-        'Zip Code is incorrect',
+      await submitAddressFormStep();
+      await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+        addressMessages.zipCodeIncorrect,
       );
     },
   );
@@ -127,10 +132,10 @@ test.describe('Add Address form: critical functionality', () => {
     'Cancel button cancels address creation',
     { tag: ['@ui', '@desktop', '@mobile', '@regression', '@smoke'] },
     async ({ page }) => {
-      await openAddAddressFormStep(page);
-      await fillAddressFormStep(page, { ...validAddressForm, street: '123 Main Street' });
-      await page.locator("//a[normalize-space()='Cancel']").click();
-      await expect(page.locator("//h1[normalize-space()='Users and Addresses']")).toBeVisible();
+      await openAddAddressFormStep();
+      await fillAddressFormStep({ ...validAddressForm, street: STREET });
+      await page.locator(addAddressLocators.cancelButton).click();
+      await expect(page.locator(homeLocators.pageHeading)).toBeVisible();
     },
   );
 
@@ -142,11 +147,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`.slice(-5); // unique, exactly 5 characters
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -155,11 +160,11 @@ test.describe('Add Address form: critical functionality', () => {
       'Shorter than the minimum of 5 characters',
       { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
       async ({ page }) => {
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street: '12 S' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.StreetAddress']")).toHaveText(
-          'Street Address is too short',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street: '12 S' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.streetError)).toHaveText(
+          addressMessages.streetTooShort,
         );
       },
     );
@@ -170,11 +175,11 @@ test.describe('Add Address form: critical functionality', () => {
       async ({ page }) => {
         const street = `Test St ${Date.now()}`.padEnd(30, 'x');
         createdStreets.push(street);
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -183,9 +188,9 @@ test.describe('Add Address form: critical functionality', () => {
       'Longer than the maximum of 30 characters',
       { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
       async ({ page }) => {
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { street: '1234567890123456789012345678901' });
-        await expect(page.locator("//input[@id='Address_StreetAddress']")).toHaveValue(
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ street: '1234567890123456789012345678901' });
+        await expect(page.locator(addAddressLocators.streetInput)).toHaveValue(
           '123456789012345678901234567890',
         );
       },
@@ -200,11 +205,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, city: 'Wro' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, city: 'Wro' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -213,11 +218,11 @@ test.describe('Add Address form: critical functionality', () => {
       'Shorter than the minimum of 3 characters',
       { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
       async ({ page }) => {
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, city: 'W' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.City']")).toHaveText(
-          'City is too short',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, city: 'W' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.cityError)).toHaveText(
+          addressMessages.cityTooShort,
         );
       },
     );
@@ -229,11 +234,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, city: 'Wroclaw Cityyyy' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, city: 'Wroclaw Cityyyy' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -242,9 +247,9 @@ test.describe('Add Address form: critical functionality', () => {
       'Longer than the maximum of 15 characters',
       { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
       async ({ page }) => {
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { city: 'Wroclaw Cityyyyy' });
-        await expect(page.locator("//input[@id='Address_City']")).toHaveValue('Wroclaw Cityyyy');
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ city: 'Wroclaw Cityyyyy' });
+        await expect(page.locator(addAddressLocators.cityInput)).toHaveValue('Wroclaw Cityyyy');
       },
     );
   });
@@ -257,11 +262,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -273,11 +278,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, state: 'N' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.State']")).toHaveText(
-          'State is too short',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, state: 'N' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.stateError)).toHaveText(
+          addressMessages.stateTooShort,
         );
       },
     );
@@ -289,11 +294,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, state: 'North Carolina1' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, state: 'North Carolina1' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -305,9 +310,9 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, state: 'North Carolina12' });
-        await expect(page.locator("//input[@id='Address_State']")).toHaveValue('North Carolina1');
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, state: 'North Carolina12' });
+        await expect(page.locator(addAddressLocators.stateInput)).toHaveValue('North Carolina1');
       },
     );
   });
@@ -320,11 +325,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '11211' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '11211' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -336,11 +341,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '1121' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '1121' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );
@@ -352,11 +357,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '112111' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '112111' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );
@@ -368,11 +373,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '112110000' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '112110000' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -384,11 +389,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '11211000' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '11211000' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );
@@ -400,11 +405,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '1121100001' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '1121100001' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );
@@ -416,11 +421,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '11211-0000' });
-        await submitAddressFormStep(page);
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '11211-0000' });
+        await submitAddressFormStep();
         await expect(
-          page.getByTestId('td-StreetAddress').getByText(street, { exact: true }),
+          page.getByTestId(homeLocators.streetCellTestId).getByText(street, { exact: true }),
         ).toBeVisible();
       },
     );
@@ -432,11 +437,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '11211-000' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '11211-000' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );
@@ -448,11 +453,11 @@ test.describe('Add Address form: critical functionality', () => {
         const street = `${Date.now()}`;
         createdStreets.push(street);
 
-        await openAddAddressFormStep(page);
-        await fillAddressFormStep(page, { ...validAddressForm, street, zipCode: '11211-00001' });
-        await submitAddressFormStep(page);
-        await expect(page.locator("//span[@data-valmsg-for='Address.ZipCode']")).toHaveText(
-          'Zip Code is incorrect',
+        await openAddAddressFormStep();
+        await fillAddressFormStep({ ...validAddressForm, street, zipCode: '11211-00001' });
+        await submitAddressFormStep();
+        await expect(page.locator(addAddressLocators.zipCodeError)).toHaveText(
+          addressMessages.zipCodeIncorrect,
         );
       },
     );

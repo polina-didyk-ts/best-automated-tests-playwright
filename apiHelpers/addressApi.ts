@@ -2,19 +2,9 @@
 import { APIRequestContext, expect } from '@playwright/test';
 import { httpStatusCode } from '../utils/httpstatuscode.utils';
 import { USER } from '../testData/userData';
+import { Address, AddressData } from '../dto/address.dto';
 
 const ADMIN = { username: process.env.ADMIN_NAME, password: process.env.ADMIN_PASSWORD }; // логин и пароль админа, чтобы получать токен для удаления адресов
-
-// Описание адреса, который возвращает API.
-// TypeScript по нему подсказывает названия полей и подчёркивает опечатки.
-type Address = {
-  id: string; // внутренний номер записи, по нему удаляется адрес
-  streetAddress: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  created: string; // дата создания
-};
 
 // Логинится через API под admin и возвращает токен («пропуск»).
 // Токен потом прикладывается к каждому запросу, вместо того чтобы каждый раз отправлять логин и пароль.
@@ -79,14 +69,6 @@ export async function deleteAddressesByStreet(
       await deleteAddress(request, token, id);
     }
   }
-}
-
-// Данные для создания адреса. «?» — поле необязательное (для негативных тестов без поля).
-export interface AddressData {
-  streetAddress?: string;
-  city?: string;
-  state?: string;
-  zipCode?: string;
 }
 
 // Логин через API под обычным пользователем (USER из .env). Возвращает токен.
