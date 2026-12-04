@@ -1,5 +1,7 @@
 // APIRequestContext — объект Playwright для отправки HTTP-запросов без браузера (фикстура `request` в тестах).
 import { APIRequestContext, expect } from '@playwright/test';
+import { httpStatusCode } from '../utils/httpstatuscode.utils';
+import { USER } from '../testData/userData';
 
 const ADMIN = { username: process.env.ADMIN_NAME, password: process.env.ADMIN_PASSWORD }; // логин и пароль админа, чтобы получать токен для удаления адресов
 
@@ -54,7 +56,7 @@ export async function deleteAddress(
   });
   // Проверяем, что удаление прошло. 404 — запись уже удалена (например, тест удалил её сам), это не ошибка.
   expect(
-    response.ok() || response.status() === 404,
+    response.ok() || response.status() === httpStatusCode.NotFound,
     `Deleting address ${id} via API failed`,
   ).toBeTruthy();
 }
@@ -87,10 +89,10 @@ export interface AddressData {
   zipCode?: string;
 }
 
-// Логин через API под обычным пользователем user/123. Возвращает токен.
+// Логин через API под обычным пользователем (USER из .env). Возвращает токен.
 export async function getUserToken(request: APIRequestContext): Promise<string> {
   const response = await request.post('/api/Auth/login', {
-    data: { username: 'user', password: '123' },
+    data: USER,
   });
   expect(response.ok(), 'User login via API failed').toBeTruthy();
   const body = await response.json();

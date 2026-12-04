@@ -1,5 +1,5 @@
 import { AddressData } from '../apiHelpers/addressApi';
-import { AddressFormData } from '../pages/addAddressPage';
+import { AddressFormData } from '../steps/addressSteps';
 
 // Валидный адрес для API-тестов.
 // Объект создаётся один раз при загрузке файла:

@@ -1,8 +1,11 @@
 import { Page } from '@playwright/test';
-import { openLoginPage, submitLoginForm } from '../pages/login';
 
 // Шаг: открыть страницу логина и войти
-export const loginStep = async (page: Page, username: string, password: string) => {
-  await openLoginPage(page);
-  await submitLoginForm(page, username, password);
-};
+export async function loginStep(page: Page, username: string, password: string) {
+  await page.goto('/Login?returnUrl=%2F');
+  // XPath: у обоих полей одинаковый data-testid="input", ищем по id
+  await page.locator("//input[@id='Username']").fill(username);
+  await page.locator("//input[@id='Password']").fill(password);
+  // XPath: у кнопки Sign in нет data-testid
+  await page.locator("//button[@type='submit' and normalize-space()='Sign in']").click();
+}
