@@ -1,5 +1,5 @@
-import { AddressData } from '../apiHelpers/addressApi';
-import { AddressFormData } from '../steps/addressSteps';
+import { AddressData } from '../dto/address.dto';
+import { AddressFormData } from '../dto/addressForm.dto';
 
 // Валидный адрес для API-тестов.
 // Объект создаётся один раз при загрузке файла:
@@ -20,3 +20,6 @@ export const validAddressForm: AddressFormData = {
   state: 'NY',
   zipCode: '10392',
 };
+
+// Валидная улица для негативных UI-тестов, которые не создают адрес (форма не отправляется успешно)
+export const STREET = '123 Main Street';
