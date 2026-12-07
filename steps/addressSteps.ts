@@ -4,20 +4,13 @@ import { homeLocators } from '../locators/homeLocators';
 import { addAddressLocators } from '../locators/addAddressLocators';
 import { getPage } from '../utils/pageContext';
 
-// Во всех шагах page необязательный: по умолчанию берётся общая страница из getPage()
-
-// Шаг: открыть форму Add Address с главной страницы
 export async function openAddAddressFormStep(page: Page = getPage()) {
-  // .filter({ visible: true }): на мобильном пункт меню спрятан под бургером, берём видимую кнопку
-  await page
-    .getByTestId(homeLocators.addAddressButtonTestId)
-    .filter({ visible: true })
-    .first()
-    .click();
+  // ждём полной загрузки главной после логина: клик в недогруженную страницу на iPhone иногда теряется
+  await page.waitForLoadState('load');
+  await page.locator(homeLocators.addAddressButton).click();
+  await page.waitForURL('**/Forms/Address/AddAddress');
 }
 
-// Шаг: заполнить форму Add Address.
-// ?? '' — если поле не передали (undefined), заполняем пустой строкой.
 export async function fillAddressFormStep(data: AddressFormData, page: Page = getPage()) {
   await page.locator(addAddressLocators.streetInput).fill(data.street ?? '');
   await page.locator(addAddressLocators.cityInput).fill(data.city ?? '');
@@ -25,7 +18,6 @@ export async function fillAddressFormStep(data: AddressFormData, page: Page = ge
   await page.locator(addAddressLocators.zipCodeInput).fill(data.zipCode ?? '');
 }
 
-// Шаг: отправить форму Add Address (кнопка Create)
 export async function submitAddressFormStep(page: Page = getPage()) {
   await page.locator(addAddressLocators.createButton).click();
 }
