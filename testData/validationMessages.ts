@@ -1,4 +1,3 @@
-// Тексты сообщений валидации на сайте
 export const addressMessages = {
   streetRequired: 'Street Address is required',
   streetTooShort: 'Street Address is too short',

@@ -6,6 +6,7 @@ import {
   deleteAddress,
 } from '../../apiHelpers/addressApi';
 import { validAddress } from '../../testData/addressData';
+import { addressMessages } from '../../testData/validationMessages';
 import { httpStatusCode } from '../../utils/httpstatuscode.utils';
 
 let userToken: string;
@@ -15,7 +16,6 @@ test.beforeEach(async ({ request }) => {
   userToken = await getUserToken(request);
 });
 
-// Удаляем всё, что создал тест. Удалять может только админ.
 test.afterEach(async ({ request }) => {
   if (createdIds.length === 0) return;
   const adminToken = await getAdminToken(request);
@@ -26,8 +26,6 @@ test.afterEach(async ({ request }) => {
 });
 
 test.describe('Address API', () => {
-  //Проверяем, что сервер ответил 200, вернул те же улицу,
-  // город, штат и zip, которые мы отправили, и выдал записи id.
   test(
     'POST /api/Address creates an address',
     { tag: ['@api', '@regression', '@smoke'] },
@@ -38,13 +36,11 @@ test.describe('Address API', () => {
       expect(response.status()).toBe(httpStatusCode.Ok);
       const created = await response.json();
       createdIds.push(created.id);
-      expect(created).toMatchObject(data);
+      expect(created).toMatchObject({ ...data });
       expect(created.id).toEqual(expect.any(String));
     },
   );
 
-  //Создаём адрес и запрашиваем список всех адресов.
-  // Проверяем, что ответ 200 и наш адрес есть в списке.
   test(
     'GET /api/Address returns the created address in the list',
     { tag: ['@api', '@regression', '@smoke'] },
@@ -64,8 +60,6 @@ test.describe('Address API', () => {
     },
   );
 
-  //Создаём адрес и запрашиваем его по id.
-  // Проверяем, что ответ 200 и вернулся именно наш адрес с правильными полями.
   test(
     'GET /api/Address/{id} returns the address',
     { tag: ['@api', '@regression'] },
@@ -83,8 +77,6 @@ test.describe('Address API', () => {
     },
   );
 
-  //Создаём адрес, логинимся админом и удаляем адрес по id.
-  // Проверяем, что ответ 200. Потом запрашиваем этот адрес по id и проверяем, что ответ 404: адреса больше нет.
   test(
     'DELETE /api/Address/{id} by admin removes the address',
     { tag: ['@api', '@regression'] },
@@ -105,8 +97,6 @@ test.describe('Address API', () => {
     },
   );
 
-  //Создаём адрес и пытаемся удалить его под обычным пользователем user.
-  // Проверяем, что ответ 403: удалять может только админ.
   test(
     'DELETE /api/Address/{id} by user is forbidden',
     { tag: ['@api', '@regression'] },
@@ -122,8 +112,6 @@ test.describe('Address API', () => {
     },
   );
 
-  //Пытаемся создать адрес без токена, то есть как незалогиненный пользователь.
-  // Проверяем, что ответ 401.
   test(
     'POST /api/Address without token returns 401',
     { tag: ['@api', '@regression'] },
@@ -134,8 +122,6 @@ test.describe('Address API', () => {
     },
   );
 
-  //Пытаемся создать адрес с zip qwerty.
-  // Проверяем, что ответ 400 и в ошибках есть «Zip Code is incorrect».
   test(
     'POST /api/Address with invalid zip returns 400',
     { tag: ['@api', '@regression'] },
@@ -146,12 +132,10 @@ test.describe('Address API', () => {
       });
 
       expect(response.status()).toBe(httpStatusCode.BadRequest);
-      expect((await response.json()).errors.ZipCode).toContain('Zip Code is incorrect');
+      expect((await response.json()).errors.ZipCode).toContain(addressMessages.zipCodeIncorrect);
     },
   );
 
-  //Пытаемся создать адрес без улицы. Проверяем, что ответ 400 и в ошибках
-  // есть «Street Address is required».
   test(
     'POST /api/Address without street returns 400',
     { tag: ['@api', '@regression'] },
@@ -162,7 +146,9 @@ test.describe('Address API', () => {
       });
 
       expect(response.status()).toBe(httpStatusCode.BadRequest);
-      expect((await response.json()).errors.StreetAddress).toContain('Street Address is required');
+      expect((await response.json()).errors.StreetAddress).toContain(
+        addressMessages.streetRequired,
+      );
     },
   );
 });

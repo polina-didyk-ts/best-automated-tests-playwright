@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { loginStep } from '../steps/loginSteps';
 import { setPage } from '../utils/pageContext';
-import { USER } from '../testData/userData';
+import { USER, INVALID_USER } from '../testData/userData';
 import { loginMessages } from '../testData/validationMessages';
 import { homeLocators } from '../locators/homeLocators';
 import { loginLocators } from '../locators/loginLocators';
 
 test.beforeEach(async ({ page }) => {
-  setPage(page); // один раз отдаём page шагам
+  setPage(page);
 });
 
 test.describe('Login page', () => {
@@ -24,7 +24,7 @@ test.describe('Login page', () => {
     'invalid username, valid password',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await loginStep('uaerrr', USER.password);
+      await loginStep(INVALID_USER.username, USER.password);
       await expect(page.getByTestId(loginLocators.formErrorTestId)).toHaveText(
         loginMessages.invalidCredentials,
       );
@@ -35,7 +35,7 @@ test.describe('Login page', () => {
     'valid username, invalid password',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await loginStep(USER.username, '321');
+      await loginStep(USER.username, INVALID_USER.password);
       await expect(page.getByTestId(loginLocators.formErrorTestId)).toHaveText(
         loginMessages.invalidCredentials,
       );
@@ -46,7 +46,7 @@ test.describe('Login page', () => {
     'invalid username, invalid password',
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
-      await loginStep('uaerrr', '321');
+      await loginStep(INVALID_USER.username, INVALID_USER.password);
       await expect(page.getByTestId(loginLocators.formErrorTestId)).toHaveText(
         loginMessages.invalidCredentials,
       );

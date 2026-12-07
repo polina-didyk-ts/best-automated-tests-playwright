@@ -8,7 +8,7 @@ import {
   fillAddressFormStep,
   submitAddressFormStep,
 } from '../steps/addressSteps';
-import { validAddressForm, STREET } from '../testData/addressData';
+import { validAddressForm, validStreet } from '../testData/addressData';
 import { addressMessages } from '../testData/validationMessages';
 import { homeLocators } from '../locators/homeLocators';
 import { addAddressLocators } from '../locators/addAddressLocators';
@@ -16,7 +16,7 @@ import { addAddressLocators } from '../locators/addAddressLocators';
 let createdStreets: string[] = [];
 
 test.beforeEach(async ({ page }) => {
-  setPage(page); // один раз отдаём page шагам
+  setPage(page);
   await loginStep(USER.username, USER.password);
 });
 
@@ -69,7 +69,7 @@ test.describe('Add Address form: critical functionality', () => {
     { tag: ['@ui', '@desktop', '@mobile', '@regression'] },
     async ({ page }) => {
       await openAddAddressFormStep();
-      await fillAddressFormStep({ ...validAddressForm, street: STREET, city: '' });
+      await fillAddressFormStep({ ...validAddressForm, street: validStreet, city: '' });
       await submitAddressFormStep();
       await expect(page.locator(addAddressLocators.cityError)).toHaveText(
         addressMessages.cityRequired,
@@ -84,7 +84,7 @@ test.describe('Add Address form: critical functionality', () => {
       await openAddAddressFormStep();
       await fillAddressFormStep({
         ...validAddressForm,
-        street: STREET,
+        street: validStreet,
         state: '',
       });
       await submitAddressFormStep();
@@ -101,7 +101,7 @@ test.describe('Add Address form: critical functionality', () => {
       await openAddAddressFormStep();
       await fillAddressFormStep({
         ...validAddressForm,
-        street: STREET,
+        street: validStreet,
         zipCode: '',
       });
       await submitAddressFormStep();
@@ -118,7 +118,7 @@ test.describe('Add Address form: critical functionality', () => {
       await openAddAddressFormStep();
       await fillAddressFormStep({
         ...validAddressForm,
-        street: STREET,
+        street: validStreet,
         zipCode: 'qwerty',
       });
       await submitAddressFormStep();
@@ -133,7 +133,7 @@ test.describe('Add Address form: critical functionality', () => {
     { tag: ['@ui', '@desktop', '@mobile', '@regression', '@smoke'] },
     async ({ page }) => {
       await openAddAddressFormStep();
-      await fillAddressFormStep({ ...validAddressForm, street: STREET });
+      await fillAddressFormStep({ ...validAddressForm, street: validStreet });
       await page.locator(addAddressLocators.cancelButton).click();
       await expect(page.locator(homeLocators.pageHeading)).toBeVisible();
     },
